@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "Laravel Hotel API",
-		"description": "Колекція запитів для тестування Hotel REST API (Laravel). Дані зберігаються в пам'яті (константа HOTELS), БД не використовується.",
+		"description": "# Laravel Hotel REST API\n\n## Загальний опис\n\nЦей API надає CRUD-операції для управління готелями. API побудовано на фреймворку **Laravel 13.x** (PHP 8.3+).\n\n**Важливо:** Дані зберігаються в пам'яті (константа `HOTELS` у контролері `HotelController`), база даних **не використовується**. Усі зміни (створення, оновлення, видалення) є тимчасовими та скидаються після перезапуску сервера.\n\n## Базова URL\n\n```\nhttp://localhost:8000\n```\n\n## Модель даних — Hotel\n\n| Поле | Тип | Опис |\n|------|-----|------|\n| `id` | string | Унікальний ідентифікатор (рядкове числове значення) |\n| `name` | string | Назва готелю |\n| `address` | string | Адреса готелю |\n| `stars` | integer | Кількість зірок (1–5) |\n| `description` | string | Опис готелю |\n\n## Аутентифікація\n\nАутентифікація **не потрібна**. Усі endpoints загальнодоступні.\n\n## CSRF-захист\n\n- **GET** маршрути мають захист CSRF (потрібен CSRF-токен для запитів з браузера).\n- **POST / PATCH / DELETE** маршрути мають **вимкнений** CSRF-захист через `->withoutMiddleware([VerifyCsrfToken::class])`.\n- Для API-клієнтів (Postman) це не є проблемою.\n\n## Формат відповідей\n\nУсі відповіді повертаються у форматі **JSON**.\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `200 OK` | Успішний запит |\n| `201 Created` | Ресурс успішно створено |\n| `204 No Content` | Ресурс успішно видалено (без тіла відповіді) |\n| `404 Not Found` | Ресурс не знайдено |\n\n## Зауваження\n\n- При створенні готелю (`POST /hotels`) ID генерується автоматично: `rand(5, 100)`.\n- При отриманні готелю за ID (`GET /hotels/{id}`), якщо готель не знайдено, повертається **200 OK** з порожнім масивом `[]` (а не 404).\n- При оновленні (`PATCH /hotels/{id}`) та видаленні (`DELETE /hotels/{id}`), якщо готель не знайдено, повертається **404 Not Found**.\n- Валідація вхідних даних **відсутня**. Будь-які поля приймаються як є.\n- Фактичного видалення з константи не відбувається — `DELETE` лише симулює видалення.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -32,11 +32,11 @@
 					"host": ["{{base_url}}"],
 					"path": ["hotels"]
 				},
-				"description": "Повертає масив усіх готелів (3 за замовчуванням)."
+				"description": "# GET /hotels — Отримати всі готелі\n\n## Призначення\n\nПовертає масив усіх доступних готелів. За замовчуванням у системі визначено 3 готелі.\n\n## Деталі запиту\n\n| Атрибут | Значення |\n|---------|----------|\n| **HTTP-метод** | `GET` |\n| **URL** | `{{base_url}}/hotels` |\n| **Controller** | `HotelController::getHotels()` |\n| **Файл** | `routes/web.php:11` |\n| **Route name** | (не іменований) |\n\n## Параметри маршруту\n\nНемає.\n\n## Query-параметри\n\nНемає.\n\n## Заголовки\n\n| Заголовок | Значення | Обов'язковий | Опис |\n|-----------|----------|-------------|------|\n| `Accept` | `application/json` | Ні | Бажаний формат відповіді |\n\n## Тіло запиту\n\nНемає.\n\n## Приклад запиту\n\n```http\nGET {{base_url}}/hotels\nAccept: application/json\n```\n\n## Приклад успішної відповіді\n\n**HTTP 200 OK**\n\n```json\n[\n  {\n    \"id\": \"1\",\n    \"name\": \"Grand Hotel\",\n    \"address\": \"Kyiv, Main Street 1\",\n    \"stars\": 5,\n    \"description\": \"Luxury hotel in the city center\"\n  },\n  {\n    \"id\": \"2\",\n    \"name\": \"Sea View Resort\",\n    \"address\": \"Odesa, Beach Avenue 15\",\n    \"stars\": 4,\n    \"description\": \"Beautiful resort with a panoramic sea view\"\n  },\n  {\n    \"id\": \"3\",\n    \"name\": \"Mountain Lodge\",\n    \"address\": \"Lviv, Carpathian Street 7\",\n    \"stars\": 3,\n    \"description\": \"Cozy lodge surrounded by mountains\"\n  }\n]\n```\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `200 OK` | Запит виконано успішно. Повертається масив усіх готелів. |\n\n## Примітки\n\n- GET-запити мають активний CSRF-захист, але для API-клієнтів це не створює проблем.\n- Дані беруться з константи `HOTELS` у класі `HotelController` (`app/Http/Controllers/HotelController.php:12-34`)."
 			},
 			"response": [
 				{
-					"name": "Успішна відповідь",
+					"name": "Успішна відповідь (200 OK)",
 					"status": "OK",
 					"code": 200,
 					"header": [
@@ -71,11 +71,11 @@
 						}
 					]
 				},
-				"description": "Повертає один готель за ID. Якщо не знайдено — повертає порожній масив []."
+				"description": "# GET /hotels/{id} — Отримати готель за ID\n\n## Призначення\n\nПовертає один готель за його унікальним ідентифікатором.\n\n## Деталі запиту\n\n| Атрибут | Значення |\n|---------|----------|\n| **HTTP-метод** | `GET` |\n| **URL** | `{{base_url}}/hotels/{{hotel_id}}` |\n| **Controller** | `HotelController::getHotelItem($id)` |\n| **Файл** | `routes/web.php:12` |\n| **Route name** | (не іменований) |\n\n## Параметри маршруту\n\n| Параметр | Тип | Опис |\n|----------|-----|------|\n| `{{hotel_id}}` | string | Ідентифікатор готелю. Існуючі значення: `1`, `2`, `3` |\n\n## Query-параметри\n\nНемає.\n\n## Заголовки\n\n| Заголовок | Значення | Обов'язковий | Опис |\n|-----------|----------|-------------|------|\n| `Accept` | `application/json` | Ні | Бажаний формат відповіді |\n\n## Тіло запиту\n\nНемає.\n\n## Приклад запиту\n\n```http\nGET {{base_url}}/hotels/1\nAccept: application/json\n```\n\n## Приклад успішної відповіді (готель знайдено)\n\n**HTTP 200 OK**\n\n```json\n{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Luxury hotel in the city center\"\n}\n```\n\n## Приклад відповіді (готель не знайдено)\n\n**HTTP 200 OK**\n\n```json\n[]\n```\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `200 OK` | Готель знайдено — повертається JSON-об'єкт готелю |\n| `200 OK` | Готель **не** знайдено — повертається порожній масив `[]` |\n\n## Примітки\n\n- **Важливо:** Цей endpoint **ніколи не повертає 404**. Якщо готель з вказаним ID не знайдено, повертається `200 OK` з порожнім масивом `[]`.\n- Така поведінка відрізняється від REST-конвенцій і є особливістю даної імплементації.\n- GET-запити мають активний CSRF-захист."
 			},
 			"response": [
 				{
-					"name": "Готель знайдено",
+					"name": "Готель знайдено (200 OK)",
 					"status": "OK",
 					"code": 200,
 					"header": [
@@ -87,7 +87,7 @@
 					"body": "{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Luxury hotel in the city center\"\n}"
 				},
 				{
-					"name": "Готель не знайдено",
+					"name": "Готель не знайдено (200 OK)",
 					"status": "OK",
 					"code": 200,
 					"header": [
@@ -128,11 +128,11 @@
 					"host": ["{{base_url}}"],
 					"path": ["hotels"]
 				},
-				"description": "Створює новий готель. ID генерується автоматично (rand(5, 100)). Повертає створений об'єкт з HTTP 201."
+				"description": "# POST /hotels — Створити новий готель\n\n## Призначення\n\nСтворює новий готель з переданими даними. ID генерується автоматично. Створений об'єкт повертається в тілі відповіді.\n\n## Деталі запиту\n\n| Атрибут | Значення |\n|---------|----------|\n| **HTTP-метод** | `POST` |\n| **URL** | `{{base_url}}/hotels` |\n| **Controller** | `HotelController::createHotel($request)` |\n| **Файл** | `routes/web.php:13` |\n| **Route name** | (не іменований) |\n\n## Параметри маршруту\n\nНемає.\n\n## Query-параметри\n\nНемає.\n\n## Заголовки\n\n| Заголовок | Значення | Обов'язковий | Опис |\n|-----------|----------|-------------|------|\n| `Accept` | `application/json` | Ні | Бажаний формат відповіді |\n| `Content-Type` | `application/json` | Так | Формат тіла запиту |\n\n## Тіло запиту (JSON)\n\n| Поле | Тип | Обов'язкове | Опис |\n|------|-----|-------------|------|\n| `name` | string | Ні* | Назва готелю |\n| `address` | string | Ні* | Адреса готелю |\n| `stars` | integer | Ні* | Кількість зірок (1–5) |\n| `description` | string | Ні* | Опис готелю |\n\n*Валідація відсутня — поля не перевіряються.\n\n## Приклад запиту\n\n```json\n{\n  \"name\": \"New Hotel\",\n  \"address\": \"Some City, Some Street 10\",\n  \"stars\": 4,\n  \"description\": \"A brand new hotel\"\n}\n```\n\n## Приклад успішної відповіді\n\n**HTTP 201 Created**\n\n```json\n{\n  \"name\": \"New Hotel\",\n  \"address\": \"Some City, Some Street 10\",\n  \"stars\": 4,\n  \"description\": \"A brand new hotel\",\n  \"id\": \"7\"\n}\n```\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `201 Created` | Готель успішно створено. Повертається об'єкт з автоматично згенерованим `id`. |\n\n## Примітки\n\n- **Валідація відсутня.** Контролер приймає будь-які дані без перевірки.\n- ID генерується автоматично: `(string) rand(5, 100)`.\n- Дані зберігаються лише в пам'яті (константа `HOTELS`). Після перезапуску сервера створений готель **зникне**.\n- CSRF-захист **вимкнено** для цього маршруту (`->withoutMiddleware([VerifyCsrfToken::class])`)."
 			},
 			"response": [
 				{
-					"name": "Готель створено",
+					"name": "Готель створено (201 Created)",
 					"status": "Created",
 					"code": 201,
 					"header": [
@@ -180,11 +180,11 @@
 						}
 					]
 				},
-				"description": "Оновлює одне або кілька полів готелю (часткове оновлення). Якщо готель не знайдено — 404."
+				"description": "# PATCH /hotels/{id} — Оновити готель\n\n## Призначення\n\nЧасткове оновлення одного або кількох полів готелю. Оновлюються лише ті поля, які присутні в тілі запиту.\n\n## Деталі запиту\n\n| Атрибут | Значення |\n|---------|----------|\n| **HTTP-метод** | `PATCH` |\n| **URL** | `{{base_url}}/hotels/{{hotel_id}}` |\n| **Controller** | `HotelController::updateHotel($id, $request)` |\n| **Файл** | `routes/web.php:14` |\n| **Route name** | (не іменований) |\n\n## Параметри маршруту\n\n| Параметр | Тип | Опис |\n|----------|-----|------|\n| `{{hotel_id}}` | string | Ідентифікатор готелю для оновлення |\n\n## Query-параметри\n\nНемає.\n\n## Заголовки\n\n| Заголовок | Значення | Обов'язковий | Опис |\n|-----------|----------|-------------|------|\n| `Accept` | `application/json` | Ні | Бажаний формат відповіді |\n| `Content-Type` | `application/json` | Так | Формат тіла запиту |\n\n## Тіло запиту (JSON) — часткове оновлення\n\n| Поле | Тип | Обов'язкове | Опис |\n|------|-----|-------------|------|\n| `name` | string | Ні | Нова назва готелю |\n| `address` | string | Ні | Нова адреса готелю |\n| `stars` | integer | Ні | Нова кількість зірок (1–5) |\n| `description` | string | Ні | Новий опис готелю |\n\n**Усі поля опціональні.** Оновлюються лише передані поля.\n\n## Приклад запиту\n\n```json\n{\n  \"stars\": 5,\n  \"description\": \"Updated description\"\n}\n```\n\n## Приклад успішної відповіді\n\n**HTTP 200 OK**\n\n```json\n{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Updated description\"\n}\n```\n\n## Приклад помилки (готель не знайдено)\n\n**HTTP 404 Not Found**\n\n```json\n{\n  \"message\": \"No query results for model [App\\\\Http\\\\Controllers\\\\HotelController].\",\n  \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\"\n}\n```\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `200 OK` | Готель успішно оновлено. Повертається оновлений об'єкт. |\n| `404 Not Found` | Готель з вказаним `id` не знайдено. |\n\n## Примітки\n\n- Це **часткове оновлення (PATCH)** — оновлюються лише вказані поля.\n- Валідація відсутня — будь-які значення полів приймаються.\n- Дані зберігаються в пам'яті, тому зміни втрачаються після перезапуску сервера.\n- CSRF-захист **вимкнено** для цього маршруту (`->withoutMiddleware([VerifyCsrfToken::class])`)."
 			},
 			"response": [
 				{
-					"name": "Готель оновлено",
+					"name": "Готель оновлено (200 OK)",
 					"status": "OK",
 					"code": 200,
 					"header": [
@@ -194,6 +194,18 @@
 						}
 					],
 					"body": "{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Updated description\"\n}"
+				},
+				{
+					"name": "Готель не знайдено (404 Not Found)",
+					"status": "Not Found",
+					"code": 404,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n  \"message\": \"No query results for model [App\\\\Http\\\\Controllers\\\\HotelController].\",\n  \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\"\n}"
 				}
 			]
 		},
@@ -219,22 +231,27 @@
 						}
 					]
 				},
-				"description": "Видаляє готель за ID. Якщо знайдено — 204 No Content. Якщо не знайдено — 404."
+				"description": "# DELETE /hotels/{id} — Видалити готель\n\n## Призначення\n\n\"Видаляє\" готель за його ідентифікатором. Повертає `204 No Content` без тіла відповіді.\n\n## Деталі запиту\n\n| Атрибут | Значення |\n|---------|----------|\n| **HTTP-метод** | `DELETE` |\n| **URL** | `{{base_url}}/hotels/{{hotel_id}}` |\n| **Controller** | `HotelController::deleteHotel($id)` |\n| **Файл** | `routes/web.php:15` |\n| **Route name** | (не іменований) |\n\n## Параметри маршруту\n\n| Параметр | Тип | Опис |\n|----------|-----|------|\n| `{{hotel_id}}` | string | Ідентифікатор готелю для видалення |\n\n## Query-параметри\n\nНемає.\n\n## Заголовки\n\n| Заголовок | Значення | Обов'язковий | Опис |\n|-----------|----------|-------------|------|\n| `Accept` | `application/json` | Ні | Бажаний формат відповіді |\n\n## Тіло запиту\n\nНемає.\n\n## Приклад запиту\n\n```http\nDELETE {{base_url}}/hotels/1\nAccept: application/json\n```\n\n## Приклад успішної відповіді\n\n**HTTP 204 No Content**\n\n*Тіло відповіді відсутнє.*\n\n## Приклад помилки (готель не знайдено)\n\n**HTTP 404 Not Found**\n\n```json\n{\n  \"message\": \"No query results for model [App\\\\Http\\\\Controllers\\\\HotelController].\",\n  \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\"\n}\n```\n\n## HTTP Статус-коди\n\n| Код | Опис |\n|-----|------|\n| `204 No Content` | Готель \"видалено\". Тіло відповіді відсутнє. |\n| `404 Not Found` | Готель з вказаним `id` не знайдено. |\n\n## Примітки\n\n- **Важливо:** Фактичного видалення з константи `HOTELS` **не відбувається**, оскільки дані зберігаються в пам'яті (PHP-константа). Endpoint лише симулює видалення.\n- Після перезапуску сервера всі \"видалені\" готелі знову будуть доступні.\n- CSRF-захист **вимкнено** для цього маршруту (`->withoutMiddleware([VerifyCsrfToken::class])`)."
 			},
 			"response": [
 				{
-					"name": "Готель видалено",
+					"name": "Готель видалено (204 No Content)",
 					"status": "No Content",
 					"code": 204,
 					"header": [],
 					"body": ""
 				},
 				{
-					"name": "Готель не знайдено",
+					"name": "Готель не знайдено (404 Not Found)",
 					"status": "Not Found",
 					"code": 404,
-					"header": [],
-					"body": ""
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n  \"message\": \"No query results for model [App\\\\Http\\\\Controllers\\\\HotelController].\",\n  \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\"\n}"
 				}
 			]
 		}
