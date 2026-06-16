@@ -1,0 +1,242 @@
+{
+	"info": {
+		"name": "Symfony Hotel API",
+		"description": "Колекція запитів для тестування Hotel REST API (Symfony). Дані зберігаються в пам'яті (константа HOTELS), БД не використовується.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8001",
+			"type": "string"
+		},
+		{
+			"key": "hotel_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Отримати всі готелі",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/hotels",
+					"host": ["{{base_url}}"],
+					"path": ["hotels"]
+				},
+				"description": "Повертає масив усіх готелів (3 за замовчуванням)."
+			},
+			"response": [
+				{
+					"name": "Успішна відповідь",
+					"status": "OK",
+					"code": 200,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"Grand Hotel\",\n    \"address\": \"Kyiv, Main Street 1\",\n    \"stars\": 5,\n    \"description\": \"Luxury hotel in the city center\"\n  },\n  {\n    \"id\": \"2\",\n    \"name\": \"Sea View Resort\",\n    \"address\": \"Odesa, Beach Avenue 15\",\n    \"stars\": 4,\n    \"description\": \"Beautiful resort with a panoramic sea view\"\n  },\n  {\n    \"id\": \"3\",\n    \"name\": \"Mountain Lodge\",\n    \"address\": \"Lviv, Carpathian Street 7\",\n    \"stars\": 3,\n    \"description\": \"Cozy lodge surrounded by mountains\"\n  }\n]"
+				}
+			]
+		},
+		{
+			"name": "Отримати готель за ID",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/hotels/{{hotel_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["hotels", "{{hotel_id}}"],
+					"variable": [
+						{
+							"key": "hotel_id",
+							"value": "1",
+							"description": "ID готелю (1, 2 або 3)"
+						}
+					]
+				},
+				"description": "Повертає один готель за ID. Якщо не знайдено — повертає порожній масив []."
+			},
+			"response": [
+				{
+					"name": "Готель знайдено",
+					"status": "OK",
+					"code": 200,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Luxury hotel in the city center\"\n}"
+				},
+				{
+					"name": "Готель не знайдено",
+					"status": "OK",
+					"code": 200,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "[]"
+				}
+			]
+		},
+		{
+			"name": "Створити новий готель",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"New Hotel\",\n  \"address\": \"Some City, Some Street 10\",\n  \"stars\": 4,\n  \"description\": \"A brand new hotel\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/hotels",
+					"host": ["{{base_url}}"],
+					"path": ["hotels"]
+				},
+				"description": "Створює новий готель. ID генерується автоматично (rand(5, 100)). Повертає створений об'єкт з HTTP 201."
+			},
+			"response": [
+				{
+					"name": "Готель створено",
+					"status": "Created",
+					"code": 201,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n  \"name\": \"New Hotel\",\n  \"address\": \"Some City, Some Street 10\",\n  \"stars\": 4,\n  \"description\": \"A brand new hotel\",\n  \"id\": \"7\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Оновити готель",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"stars\": 5,\n  \"description\": \"Updated description\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/hotels/{{hotel_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["hotels", "{{hotel_id}}"],
+					"variable": [
+						{
+							"key": "hotel_id",
+							"value": "1",
+							"description": "ID готелю для оновлення"
+						}
+					]
+				},
+				"description": "Оновлює одне або кілька полів готелю (часткове оновлення). Якщо готель не знайдено — 404."
+			},
+			"response": [
+				{
+					"name": "Готель оновлено",
+					"status": "OK",
+					"code": 200,
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"body": "{\n  \"id\": \"1\",\n  \"name\": \"Grand Hotel\",\n  \"address\": \"Kyiv, Main Street 1\",\n  \"stars\": 5,\n  \"description\": \"Updated description\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Видалити готель",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/hotels/{{hotel_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["hotels", "{{hotel_id}}"],
+					"variable": [
+						{
+							"key": "hotel_id",
+							"value": "1",
+							"description": "ID готелю для видалення"
+						}
+					]
+				},
+				"description": "Видаляє готель за ID. Якщо знайдено — 204 No Content. Якщо не знайдено — 404."
+			},
+			"response": [
+				{
+					"name": "Готель видалено",
+					"status": "No Content",
+					"code": 204,
+					"header": [],
+					"body": ""
+				},
+				{
+					"name": "Готель не знайдено",
+					"status": "Not Found",
+					"code": 404,
+					"header": [],
+					"body": ""
+				}
+			]
+		}
+	]
+}
